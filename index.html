@@ -131,5 +131,39 @@ const db = supabase.createClient(
   'sb_publishable_xWN5dYiVKyibRhjHunZJbw_kugE_iw5'
 );
 </script>
+  <script>
+async function login() {
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const msg = document.getElementById('loginMessage');
+
+  msg.textContent = 'Accesso in corso...';
+
+  const { data, error } = await db.auth.signInWithPassword({
+    email: email,
+    password: password
+  });
+
+  if (error) {
+    msg.textContent = 'Email o password non valida.';
+    return;
+  }
+
+  const { data: member, error: memberError } = await db
+    .from('family_members')
+    .select('user_id')
+    .eq('user_id', data.user.id)
+    .maybeSingle();
+
+  if (memberError || !member) {
+    await db.auth.signOut();
+    msg.textContent = 'Accesso non autorizzato.';
+    return;
+  }
+
+  document.getElementById('password').value = '';
+  msg.textContent = 'Benvenuta in Nostalgia TV!';
+}
+  </script>
 </body>
 </html>
