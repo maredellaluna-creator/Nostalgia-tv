@@ -628,6 +628,132 @@ if (window.lucide) {
   lucide.createIcons();
 }
 </script>
+
+<script>
+const YOUTUBE_KEY = 'AIzaSyCn12dWh1YdC5PbjGDI5JTRK9SCTC-RKk4';
+
+const sezioneOriginale = openSection;
+
+openSection = async function(name) {
+  await sezioneOriginale(name);
+
+  if (name !== 'Aggiungi sigla') return;
+
+  const campo = document.getElementById('titoloSigla');
+  if (!campo) return;
+
+  const ricerca = document.createElement('div');
+
+  ricerca.innerHTML = `
+    <h2>Cerca una sigla online</h2>
+    <input id="ricercaYouTube"
+      placeholder="Titolo della sigla">
+    <button onclick="cercaYouTube()">
+      Cerca video
+    </button>
+    <div id="risultatiYouTube"></div>
+    <hr>
+    <h3>Dettagli della sigla</h3>
+  `;
+
+  campo.before(ricerca);
+};
+
+async function cercaYouTube() {
+  const query = document
+    .getElementById('ricercaYouTube').value.trim();
+
+  const area = document
+    .getElementById('risultatiYouTube');
+
+  if (!query) {
+    area.textContent = 'Inserisci un titolo.';
+    return;
+  }
+
+  if (!(await autorizzato())) {
+    area.textContent = 'Accesso non autorizzato.';
+    return;
+  }
+
+  area.textContent = 'Ricerca in corso...';
+
+  try {
+    const params = new URLSearchParams({
+      part: 'snippet',
+      type: 'video',
+      maxResults: '8',
+      videoEmbeddable: 'true',
+      q: query + ' sigla',
+      key: YOUTUBE_KEY
+    });
+
+    const risposta = await fetch(
+      'https://www.googleapis.com/youtube/v3/search?'
+      + params.toString()
+    );
+
+    const dati = await risposta.json();
+
+    if (!risposta.ok) {
+      area.textContent =
+        dati.error?.message || 'Errore nella ricerca.';
+      return;
+    }
+
+    area.replaceChildren();
+
+    if (!dati.items?.length) {
+      area.textContent = 'Nessun video trovato.';
+      return;
+    }
+
+    dati.items.forEach(video => {
+      const id = video.id.videoId;
+
+      if (!/^[a-zA-Z0-9_-]{11}$/.test(id)) return;
+
+      const scheda = document.createElement('div');
+      scheda.style.cssText =
+        'padding:15px;margin:12px 0;border:1px solid #645237;border-radius:12px;background:#242424';
+
+      const foto = document.createElement('img');
+      foto.src = 'https://i.ytimg.com/vi/'
+        + id + '/hqdefault.jpg';
+      foto.style.cssText =
+        'width:100%;border-radius:8px';
+      foto.loading = 'lazy';
+
+      const titolo = document.createElement('p');
+      titolo.textContent = video.snippet.title;
+
+      const scegli = document.createElement('button');
+      scegli.textContent = 'Seleziona questa sigla';
+
+      scegli.onclick = () => {
+        document.getElementById('titoloSigla').value =
+          query;
+
+        document.getElementById('videoSigla').value =
+          'https://www.youtube.com/watch?v=' + id;
+
+        document.getElementById('immagineSigla').value =
+          foto.src;
+
+        document.getElementById('titoloSigla')
+          .scrollIntoView({behavior:'smooth'});
+      };
+
+      scheda.append(foto, titolo, scegli);
+      area.appendChild(scheda);
+    });
+
+  } catch {
+    area.textContent =
+      'Errore di connessione. Riprova.';
+  }
+}
+</script>
   
 </body>
 </html>
