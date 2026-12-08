@@ -165,5 +165,42 @@ async function login() {
   msg.textContent = 'Benvenuta in Nostalgia TV!';
 }
   </script>
+  <script>
+db.auth.onAuthStateChange((event) => {
+  if (event === 'PASSWORD_RECOVERY') {
+    document.getElementById('loginBox').innerHTML = `
+      <h2>🔐 Nuova password</h2>
+      <input type="password" id="newPassword"
+      placeholder="Inserisci la nuova password">
+      <button onclick="changePassword()">
+        Salva nuova password
+      </button>
+      <p id="recoveryMessage"></p>
+    `;
+  }
+});
+
+async function changePassword() {
+  const password = document.getElementById('newPassword').value;
+  const msg = document.getElementById('recoveryMessage');
+
+  if (password.length < 8) {
+    msg.textContent = 'Usa almeno 8 caratteri.';
+    return;
+  }
+
+  const { error } = await db.auth.updateUser({
+    password: password
+  });
+
+  if (error) {
+    msg.textContent = error.message;
+  } else {
+    await db.auth.signOut();
+    alert('Password modificata con successo!');
+    window.location.href = window.location.pathname;
+  }
+}
+  </script>
 </body>
 </html>
