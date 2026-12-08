@@ -1,0 +1,19 @@
+{
+  "name": "Nostalgia TV",
+  "short_name": "Nostalgia TV",
+  "description": "Riaccendi i tuoi ricordi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#151515",
+  "theme_color": "#151515",
+  "lang": "it",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
