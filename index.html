@@ -742,6 +742,196 @@ if (error) {
   }
 }
 </script>
+
+<style>
+#archivioGriglia {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+#archivioGriglia button {
+  background:#242424;
+  color:#e9d8b8;
+  border:1px solid #80643e;
+  padding:10px;
+  margin:0;
+  overflow:hidden;
+}
+#archivioGriglia img {
+  width:100%;
+  aspect-ratio:16/9;
+  object-fit:cover;
+  border-radius:8px;
+}
+</style>
+
+<script>
+const vecchiaSezione = openSection;
+const areaArchivio = document.getElementById('message');
+const menuHome = [...document.querySelector('main').children]
+  .filter(el => el !== areaArchivio);
+
+const archivioBtn = document.createElement('button');
+archivioBtn.textContent = '📚 Archivio completo';
+archivioBtn.onclick = () => openSection('Archivio completo');
+document.querySelector('.grid').after(archivioBtn);
+menuHome.push(archivioBtn);
+
+let vistaArchivio = false;
+let ordineArchivio = 'titolo';
+let numeroVista = 0;
+
+function tornaHome() {
+  numeroVista++;
+  vistaArchivio = false;
+  categoriaAttiva = '';
+  menuHome.forEach(el => el.hidden = false);
+  document.getElementById('search').value = '';
+  document.getElementById('decade').selectedIndex = 0;
+  areaArchivio.textContent = 'La tua macchina del tempo personale.';
+  window.scrollTo(0,0);
+}
+
+function pulsanteHome() {
+  const b = document.createElement('button');
+  b.textContent = '‹ Torna alla Home';
+  b.onclick = tornaHome;
+  return b;
+}
+
+mostraSigle = async function(casuale = false) {
+  const richiesta = ++numeroVista;
+  if (!(await autorizzato()) || richiesta !== numeroVista) return;
+
+  vistaArchivio = true;
+  menuHome.forEach(el => {
+    el.hidden = !['search','decade'].includes(el.id);
+  });
+
+  areaArchivio.textContent = 'Caricamento...';
+
+  const {data,error} = await db.from('sigle')
+    .select('*').order(ordineArchivio);
+
+  if (richiesta !== numeroVista) return;
+
+  areaArchivio.replaceChildren(pulsanteHome());
+
+  if (error) {
+    areaArchivio.append(document.createTextNode(error.message));
+    return;
+  }
+
+  const titolo = document.createElement('h2');
+  titolo.textContent = casuale ? 'Sigla a sorpresa' :
+    categoriaAttiva || 'Archivio completo';
+
+  const ordine = document.createElement('select');
+  ordine.add(new Option('Ordine A-Z','titolo'));
+  ordine.add(new Option('Ordine per anno','anno'));
+  ordine.value = ordineArchivio;
+  ordine.onchange = () => {
+    ordineArchivio = ordine.value;
+    mostraSigle(casuale);
+  };
+
+  areaArchivio.append(titolo,ordine);
+
+  const ricerca = document.getElementById('search')
+    .value.toLowerCase().trim();
+
+  const n = document.getElementById('decade').value.match(/\d+/);
+  const anno = n ? Number(n[0]) +
+    (n[0].length === 2 ? 1900 : 0) : null;
+
+  let elenco = data.filter(s => casuale ||
+    ((!categoriaAttiva || s.categoria === categoriaAttiva)
+    && s.titolo.toLowerCase().includes(ricerca)
+    && (anno === null || (s.anno >= anno && s.anno < anno+10))));
+
+  if (casuale && elenco.length) {
+    elenco = [elenco[Math.floor(Math.random()*elenco.length)]];
+  }
+
+  const griglia = document.createElement('section');
+  griglia.id = 'archivioGriglia';
+
+  elenco.forEach(s => {
+    const scheda = document.createElement('button');
+    const id = youtubeId(s.video_url);
+
+    const foto = document.createElement('img');
+    foto.loading = 'lazy';
+    foto.alt = s.titolo;
+
+    if (s.immagine?.startsWith('https://')) {
+      foto.src = s.immagine;
+    } else if (id) {
+      foto.src = 'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg';
+    }
+
+    const nome = document.createElement('p');
+    nome.textContent = s.titolo;
+
+    const dettagli = document.createElement('small');
+    dettagli.textContent = s.anno || '';
+
+    if (foto.hasAttribute('src')) scheda.append(foto);
+    scheda.append(nome,dettagli);
+
+    scheda.onclick = () => {
+      areaArchivio.replaceChildren(pulsanteHome());
+
+      const indietro = document.createElement('button');
+      indietro.textContent = '‹ Torna all’archivio';
+      indietro.onclick = () => mostraSigle(casuale);
+
+      const h = document.createElement('h2');
+      h.textContent = s.titolo;
+      areaArchivio.append(indietro,h);
+
+      if (id) {
+        const video = document.createElement('iframe');
+        video.src = 'https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&playsinline=1';
+        video.style.cssText = 'width:100%;aspect-ratio:16/9;border:0;border-radius:12px';
+        video.title = s.titolo;
+        video.allow = 'autoplay; encrypted-media; fullscreen';
+        video.allowFullscreen = true;
+        areaArchivio.append(video);
+      }
+
+      if (s.video_url?.startsWith('https://')) {
+        const link = document.createElement('a');
+        link.href = s.video_url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.dataset.player = 'true';
+        link.textContent = 'Apri il video';
+        areaArchivio.append(link);
+      }
+
+      window.scrollTo(0,0);
+    };
+
+    griglia.append(scheda);
+  });
+
+  areaArchivio.append(griglia);
+  if (!elenco.length) {
+    areaArchivio.append(document.createTextNode('Nessuna sigla trovata.'));
+  }
+};
+
+openSection = async function(name) {
+  if (name === 'Archivio completo') {
+    categoriaAttiva = '';
+    await mostraSigle();
+  } else {
+    await vecchiaSezione(name);
+  }
+  if (vistaArchivio) window.scrollTo(0,0);
+};
+</script>
   
 </body>
 </html>
