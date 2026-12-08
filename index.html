@@ -162,7 +162,10 @@ async function login() {
   }
 
   document.getElementById('password').value = '';
-  msg.textContent = 'Benvenuta in Nostalgia TV!';
+  document.getElementById('loginBox').style.display = 'none';
+document.querySelector('main').style.display = 'block';
+document.getElementById('message').textContent =
+  'Bentornata nella nostra macchina del tempo!';
 }
   </script>
   <script>
@@ -201,6 +204,9 @@ async function changePassword() {
     window.location.href = window.location.pathname;
   }
 }
+  </script>
+  <script>
+document.querySelector('main').style.display = 'none';
   </script>
 </body>
 </html>
