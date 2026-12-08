@@ -399,5 +399,86 @@ document.getElementById('decade')
   .addEventListener('change', () => mostraSigle());
 </script>
   
+<script>
+function youtubeId(url) {
+  try {
+    const u = new URL(url);
+    let id = '';
+
+    if (u.hostname === 'youtu.be') {
+      id = u.pathname.split('/')[1];
+    } else if (['youtube.com',
+      'www.youtube.com',
+      'm.youtube.com'].includes(u.hostname)) {
+      id = u.searchParams.get('v') ||
+        u.pathname.split('/')[2];
+    }
+
+    return /^[a-zA-Z0-9_-]{11}$/.test(id)
+      ? id : null;
+  } catch {
+    return null;
+  }
+}
+
+function aggiornaLettori() {
+  document.querySelectorAll('#message a').forEach(link => {
+    const id = youtubeId(link.href);
+    if (!id || link.dataset.player) return;
+
+    link.dataset.player = 'true';
+
+    const box = document.createElement('div');
+    box.style.marginTop = '15px';
+
+    const img = document.createElement('img');
+    img.src = 'https://i.ytimg.com/vi/' +
+      id + '/hqdefault.jpg';
+    img.style.cssText =
+      'width:100%;border-radius:12px';
+    img.loading = 'lazy';
+    img.alt = 'Anteprima della sigla';
+
+    const play = document.createElement('button');
+    play.textContent = '▶ Riproduci sigla';
+
+    box.append(img, play);
+
+    play.onclick = () => {
+      const player = document.createElement('iframe');
+
+      player.src =
+        'https://www.youtube-nocookie.com/embed/' +
+        id + '?autoplay=1&playsinline=1';
+
+      player.style.cssText =
+        'width:100%;aspect-ratio:16/9;border:0;border-radius:12px';
+
+      player.title = 'Lettore Nostalgia TV';
+      player.allow =
+        'autoplay; encrypted-media; fullscreen; picture-in-picture';
+
+      player.allowFullscreen = true;
+
+      box.replaceChildren(player);
+    };
+
+    link.before(box);
+    link.textContent = 'Apri su YouTube';
+  });
+}
+
+const osservatoreVideo = new MutationObserver(
+  aggiornaLettori
+);
+
+osservatoreVideo.observe(
+  document.getElementById('message'),
+  {childList:true, subtree:true}
+);
+
+aggiornaLettori();
+</script>
+  
 </body>
 </html>
