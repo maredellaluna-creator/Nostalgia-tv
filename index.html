@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nostalgia TV</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+background:#f1e2c6;
+color:#493022;
+font-family:Georgia,serif;
+}
+header{
+background:#503526;
+color:#ffdfa4;
+text-align:center;
+padding:30px 15px;
+border-bottom:7px solid #c77939;
+}
+.logo{font-size:65px}
+h1{font-size:36px;margin:10px 0}
+header p{font-style:italic}
+main{max-width:800px;margin:auto;padding:18px}
+input,select{
+width:100%;
+padding:14px;
+border:2px solid #b99365;
+border-radius:12px;
+background:#fff7e7;
+font-size:16px;
+margin-bottom:12px;
+}
+.grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:12px;
+}
+.tile{
+background:#785039;
+color:#fff0d3;
+padding:24px 8px;
+border-radius:14px;
+border:3px solid #b58b58;
+text-align:center;
+font-size:17px;
+cursor:pointer;
+}
+.emoji{
+font-size:38px;
+display:block;
+margin-bottom:10px;
+}
+button{
+width:100%;
+padding:15px;
+border:0;
+border-radius:12px;
+background:#ad552c;
+color:white;
+font-size:17px;
+margin-top:12px;
+cursor:pointer;
+}
+.quiz{background:#727747}
+#message{padding:18px;text-align:center}
+footer{text-align:center;padding:25px;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">📺</div>
+<h1>NOSTALGIA TV</h1>
+<p>Riaccendi i tuoi ricordi</p>
+</header>
+<main>
+<input type="search" placeholder="🔍 Cerca una sigla..." id="search">
+<select id="decade">
+<option>Tutti i decenni</option>
+<option>Anni '60</option>
+<option>Anni '70</option>
+<option>Anni '80</option>
+<option>Anni '90</option>
+<option>Anni 2000</option>
+<option>Anni 2010</option>
+<option>Anni 2020</option>
+</select>
+<div class="grid">
+<div class="tile" onclick="openSection('Cartoni animati')">
+<span class="emoji">🐭</span>Cartoni animati
+</div>
+<div class="tile" onclick="openSection('Serie TV')">
+<span class="emoji">🎬</span>Serie TV
+</div>
+<div class="tile" onclick="openSection('Anime')">
+<span class="emoji">🤖</span>Anime
+</div>
+<div class="tile" onclick="openSection('Playlist')">
+<span class="emoji">📼</span>Le mie playlist
+</div>
+<div class="tile" onclick="openSection('Preferiti')">
+<span class="emoji">❤️</span>Preferiti
+</div>
+<div class="tile" onclick="openSection('Aggiungi sigla')">
+<span class="emoji">➕</span>Aggiungi sigla
+</div>
+</div>
+<button onclick="openSection('Sigla a sorpresa')">🔀 Sigla a sorpresa</button>
+<button class="quiz" onclick="openSection('Indovina la sigla')">🏆 Indovina la sigla</button>
+<div id="message">La tua macchina del tempo personale.</div>
+</main>
+<footer>Nostalgia TV · La nostra videoteca di famiglia</footer>
+<script>
+function openSection(name){
+document.getElementById('message').textContent =
+name + ' — Sezione in preparazione.';
+}
+</script>
+</body>
+</html>
