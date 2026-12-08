@@ -679,27 +679,15 @@ async function cercaYouTube() {
   area.textContent = 'Ricerca in corso...';
 
   try {
-    const params = new URLSearchParams({
-      part: 'snippet',
-      type: 'video',
-      maxResults: '8',
-      videoEmbeddable: 'true',
-      q: query + ' sigla',
-      key: YOUTUBE_KEY
-    });
+const { data: dati, error } = await db.functions.invoke('cerca-sigle', {
+  body: { query: query }
+});
 
-    const risposta = await fetch(
-      'https://www.googleapis.com/youtube/v3/search?'
-      + params.toString()
-    );
-
-    const dati = await risposta.json();
-
-    if (!risposta.ok) {
-      area.textContent =
-        dati.error?.message || 'Errore nella ricerca.';
-      return;
-    }
+if (error) {
+  area.textContent = 'Errore nella ricerca dei video.';
+  return;
+}
+    
 
     area.replaceChildren();
 
