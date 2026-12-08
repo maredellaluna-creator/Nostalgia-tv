@@ -479,6 +479,155 @@ osservatoreVideo.observe(
 
 aggiornaLettori();
 </script>
+
+<style>
+body {
+  background: #141414;
+  color: #e9d8b8;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  background: linear-gradient(145deg,#242424,#101010);
+  color: #d9b477;
+  border-bottom: 1px solid #80643e;
+  padding: 32px 15px;
+}
+
+h1 {
+  font-family: Georgia, serif;
+  font-size: 32px;
+  letter-spacing: 3px;
+  font-weight: normal;
+}
+
+header p {
+  color: #b5a48b;
+}
+
+.logo {
+  color: #d9b477;
+}
+
+input, select {
+  background: #252525;
+  color: #e9d8b8;
+  border: 1px solid #645237;
+  border-radius: 12px;
+}
+
+input::placeholder {
+  color: #aaa39a;
+}
+
+.grid {
+  gap: 14px;
+}
+
+.tile {
+  background: linear-gradient(145deg,#2c2c2c,#202020);
+  color: #e9d8b8;
+  border: 1px solid #645237;
+  border-radius: 16px;
+  padding: 25px 10px;
+  font-size: 15px;
+  box-shadow: 0 4px 12px #0004;
+}
+
+.tile:active {
+  background: #3b3327;
+}
+
+.emoji {
+  color: #d9b477;
+  display: block;
+  margin-bottom: 14px;
+}
+
+.emoji svg {
+  width: 42px;
+  height: 42px;
+}
+
+.logo svg {
+  width: 68px;
+  height: 68px;
+}
+
+button {
+  background: linear-gradient(135deg,#e1c18b,#b38d50);
+  color: #141414;
+  font-weight: 600;
+  border-radius: 12px;
+}
+
+.quiz {
+  background: transparent;
+  color: #d9b477;
+  border: 1px solid #b38d50;
+}
+
+#message {
+  color: #e9d8b8;
+}
+
+#message > div {
+  background: #242424 !important;
+  border-color: #645237 !important;
+}
+
+a {
+  color: #d9b477;
+}
+
+footer {
+  color: #8c806c;
+  font-size: 12px;
+}
+
+</style>
+
+<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+
+<script>
+const nuoveIcone = [
+  'tv-minimal',
+  'film',
+  'wand-sparkles',
+  'list-video',
+  'heart',
+  'circle-plus'
+];
+
+if (window.lucide) {
+  document.querySelectorAll('.tile .emoji')
+    .forEach((el, i) => {
+      if (nuoveIcone[i]) {
+        el.innerHTML =
+          '<i data-lucide="' +
+          nuoveIcone[i] + '"></i>';
+      }
+    });
+
+  document.querySelector('.logo').innerHTML =
+    '<i data-lucide="tv"></i>';
+
+  document.querySelectorAll('button')
+    .forEach(btn => {
+      if (btn.textContent.includes('Sigla a sorpresa')) {
+        btn.innerHTML =
+          '<i data-lucide="shuffle"></i> Sigla a sorpresa';
+      }
+
+      if (btn.textContent.includes('Indovina la sigla')) {
+        btn.innerHTML =
+          '<i data-lucide="trophy"></i> Indovina la sigla';
+      }
+    });
+
+  lucide.createIcons();
+}
+</script>
   
 </body>
 </html>
