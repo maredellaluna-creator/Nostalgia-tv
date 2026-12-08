@@ -208,5 +208,196 @@ async function changePassword() {
   <script>
 document.querySelector('main').style.display = 'none';
   </script>
+  
+<script>
+let categoriaAttiva = '';
+
+async function autorizzato() {
+  const { data } = await db.auth.getUser();
+  if (!data.user) return false;
+
+  const { data: member } = await db
+    .from('family_members')
+    .select('user_id')
+    .eq('user_id', data.user.id)
+    .maybeSingle();
+
+  return !!member;
+}
+
+async function openSection(name) {
+  const area = document.getElementById('message');
+
+  if (!(await autorizzato())) {
+    area.textContent = 'Devi prima accedere.';
+    return;
+  }
+
+  if (name === 'Aggiungi sigla') {
+    area.innerHTML = `
+      <h2>📼 Aggiungi una sigla</h2>
+      <input id="titoloSigla" placeholder="Titolo">
+      <select id="categoriaSigla">
+        <option>Cartoni animati</option>
+        <option>Serie TV</option>
+        <option>Anime</option>
+      </select>
+      <input id="annoSigla" type="number"
+        placeholder="Anno">
+      <select id="linguaSigla">
+        <option>Italiano</option>
+        <option>Giapponese</option>
+        <option>Inglese</option>
+        <option>Altro</option>
+      </select>
+      <select id="tipoSigla">
+        <option>Sigla iniziale</option>
+        <option>Sigla finale</option>
+        <option>Altro</option>
+      </select>
+      <input id="videoSigla" type="url"
+        placeholder="Link del video YouTube">
+      <input id="immagineSigla" type="url"
+        placeholder="Link immagine (facoltativo)">
+      <button onclick="salvaSigla()">
+        💾 Salva sigla
+      </button>
+      <p id="esitoSigla"></p>
+    `;
+    area.scrollIntoView({behavior:'smooth'});
+    return;
+  }
+
+  if (['Cartoni animati','Serie TV','Anime']
+      .includes(name)) {
+    categoriaAttiva = name;
+    await mostraSigle();
+  } else if (name === 'Sigla a sorpresa') {
+    await mostraSigle(true);
+  } else {
+    area.textContent = 'Sezione in preparazione.';
+  }
+}
+
+async function salvaSigla() {
+  const titolo = document.getElementById('titoloSigla').value.trim();
+  const video = document.getElementById('videoSigla').value.trim();
+  const anno = document.getElementById('annoSigla').value;
+  const esito = document.getElementById('esitoSigla');
+
+  if (!titolo || !video.startsWith('https://')) {
+    esito.textContent = 'Inserisci titolo e link HTTPS valido.';
+    return;
+  }
+
+  if (!(await autorizzato())) {
+    esito.textContent = 'Accesso non autorizzato.';
+    return;
+  }
+
+  const { error } = await db.from('sigle').insert({
+    titolo: titolo,
+    categoria: document.getElementById('categoriaSigla').value,
+    anno: anno ? Number(anno) : null,
+    lingua: document.getElementById('linguaSigla').value,
+    tipo_video: document.getElementById('tipoSigla').value,
+    video_url: video,
+    immagine: document.getElementById('immagineSigla').value.trim()
+  });
+
+  if (error) {
+    esito.textContent = error.message;
+  } else {
+    esito.textContent = '🎉 Sigla salvata!';
+  }
+}
+
+async function mostraSigle(casuale = false) {
+  const area = document.getElementById('message');
+
+  if (!(await autorizzato())) return;
+
+  const { data, error } = await db
+    .from('sigle')
+    .select('*')
+    .order('titolo');
+
+  if (error) {
+    area.textContent = error.message;
+    return;
+  }
+
+  const ricerca = document.getElementById('search')
+    .value.toLowerCase().trim();
+
+  const decennio = document.getElementById('decade').value;
+  const numero = decennio.match(/\d+/);
+  const inizio = numero
+    ? Number(numero[0]) + (numero[0].length === 2 ? 1900 : 0)
+    : null;
+
+  let elenco = data.filter(s =>
+    (casuale || !categoriaAttiva || s.categoria === categoriaAttiva)
+    && (casuale || s.titolo.toLowerCase().includes(ricerca))
+    && (casuale || inizio === null ||
+       (s.anno >= inizio && s.anno < inizio + 10))
+  );
+
+  if (casuale && elenco.length) {
+    elenco = [elenco[Math.floor(Math.random()*elenco.length)]];
+  }
+
+  area.replaceChildren();
+
+  if (!elenco.length) {
+    area.textContent = 'Nessuna sigla trovata.';
+    return;
+  }
+
+  elenco.forEach(s => {
+    const scheda = document.createElement('div');
+    scheda.style.cssText =
+      'background:#fff7e7;padding:18px;margin:12px 0;border:2px solid #b99365;border-radius:12px';
+
+    const titolo = document.createElement('h2');
+    titolo.textContent = s.titolo;
+    scheda.appendChild(titolo);
+
+    const dettagli = document.createElement('p');
+    dettagli.textContent = [
+      s.categoria, s.anno, s.lingua, s.tipo_video
+    ].filter(Boolean).join(' · ');
+    scheda.appendChild(dettagli);
+
+    if (s.immagine && s.immagine.startsWith('https://')) {
+      const foto = document.createElement('img');
+      foto.src = s.immagine;
+      foto.style.cssText = 'max-width:100%;border-radius:10px';
+      scheda.appendChild(foto);
+    }
+
+    if (s.video_url && s.video_url.startsWith('https://')) {
+      const link = document.createElement('a');
+      link.href = s.video_url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = '▶ Guarda la sigla';
+      scheda.appendChild(link);
+    }
+
+    area.appendChild(scheda);
+  });
+}
+
+document.getElementById('search')
+  .addEventListener('input', () => {
+    categoriaAttiva = '';
+    mostraSigle();
+  });
+
+document.getElementById('decade')
+  .addEventListener('change', () => mostraSigle());
+</script>
+  
 </body>
 </html>
