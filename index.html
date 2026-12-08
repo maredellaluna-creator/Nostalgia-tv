@@ -110,6 +110,13 @@ footer{text-align:center;padding:25px;font-size:13px}
 <button class="quiz" onclick="openSection('Indovina la sigla')">🏆 Indovina la sigla</button>
 <div id="message">La tua macchina del tempo personale.</div>
 </main>
+  <div id="loginBox">
+<h2>🔐 Accesso di famiglia</h2>
+<input type="email" id="email" placeholder="Email">
+<input type="password" id="password" placeholder="Password">
+<button onclick="login()">Accedi</button>
+<p id="loginMessage"></p>
+  </div>
 <footer>Nostalgia TV · La nostra videoteca di famiglia</footer>
 <script>
 function openSection(name){
