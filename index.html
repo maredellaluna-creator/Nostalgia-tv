@@ -145,7 +145,7 @@ async function login() {
   });
 
   if (error) {
-    msg.textContent = 'Email o password non valida.';
+    msg.textContent = error.message;
     return;
   }
 
